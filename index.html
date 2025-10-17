@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutantes</title>
+  <style>
+    body {
+      background-color: #0a0a0a;
+      color: #e0e0e0;
+      font-family: "Orbitron", sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      color: #00ffff;
+      text-shadow: 0 0 10px #00ffff;
+      margin-top: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      padding: 20px;
+      justify-items: center;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid #00ffff44;
+      border-radius: 15px;
+      padding: 15px;
+      width: 200px;
+      box-shadow: 0 0 10px #00ffff22;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 20px #00ffff66;
+    }
+    .card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    .powers {
+      font-size: 0.9em;
+      margin: 8px 0;
+      color: #aaffff;
+    }
+    input {
+      margin-top: 8px;
+      padding: 5px;
+      border-radius: 5px;
+      border: none;
+      width: 90%;
+    }
+    button {
+      margin-top: 5px;
+      padding: 5px 10px;
+      border: none;
+      background: #00ffff;
+      color: #000;
+      font-weight: bold;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #00cccc;
+    }
+    .chosen {
+      font-size: 0.85em;
+      color: #00ffff;
+      margin-top: 6px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mutantes</h1>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const mutants = [
+      {name:"Wolverine",img:"https://ovicio.com.br/wp-content/uploads/2022/09/20220928-fdvmb29wiaagit1-555x555.jpg",powers:"Fator de cura, garras de adamantium, sentidos aguçados"},
+      {name:"Jean Grey",img:"https://i.pinimg.com/736x/a5/68/50/a56850015b1c2249734f84c325c02672.jpg",powers:"Telepatia e telecinese, Fênix"},
+      {name:"Cyclops",img:"https://static0.srcdn.com/wordpress/wp-content/uploads/2025/08/x-men-s-cyclops-art.jpg",powers:"Rajadas ópticas"},
+      {name:"Storm",img:"https://i0.wp.com/segredosdomundo.r7.com/wp-content/uploads/2020/09/tempestade-historia-personalidade-e-poderes-da-integrante-dos-x-men-1.jpg",powers:"Controle do clima"},
+      {name:"Rogue",img:"https://www.slashfilm.com/img/gallery/the-x-men-movies-almost-changed-rogue-in-the-comics/a-new-kind-of-rogue-1694441248.jpg",powers:"Absorção de poderes e memórias"},
+      {name:"Beast",img:"https://i.ytimg.com/vi/PX7yK3rVeXU/maxresdefault.jpg",powers:"Força e agilidade sobre-humanas, gênio científico"},
+      {name:"Colossus",img:"https://upload.wikimedia.org/wikipedia/pt/b/b2/Colossus_%28Marvel_Comics%29.jpg",powers:"Transforma o corpo em aço orgânico"},
+      {name:"Nightcrawler",img:"https://pm1.aminoapps.com/6837/d62c4cef2a56d5a44283f99b4b5594b5225f2b5fv2_hq.jpg",powers:"Teletransporte e agilidade sobre-humana"},
+      {name:"Gambit",img:"https://upload.wikimedia.org/wikipedia/en/9/94/Gambit_%28Marvel_Comics%29.png",powers:"Carregar objetos com energia cinética explosiva"},
+      {name:"Iceman",img:"https://upload.wikimedia.org/wikipedia/pt/thumb/c/c5/Iceman2018.jpg/250px-Iceman2018.jpg",powers:"Manipulação e criação de gelo"},
+      {name:"Professor X",img:"https://upload.wikimedia.org/wikipedia/pt/9/9e/Professor_X%2C_New_Avengers%2C_Illuminati.jpg",powers:"Telepatia, leitura e controle mental"},
+      {name:"Magneto",img:"https://upload.wikimedia.org/wikipedia/pt/thumb/e/e9/Magneto_%28Marvel_Comics_character%29.jpg/250px-Magneto_%28Marvel_Comics_character%29.jpg",powers:"Controle do magnetismo"},
+      {name:"Mystique",img:"https://upload.wikimedia.org/wikipedia/pt/6/68/Mystique_%28circa_2020%29.jpg",powers:"Metamorfose completa"},
+      {name:"Psylocke",img:"https://upload.wikimedia.org/wikipedia/en/thumb/0/09/Hellions_Vol_1_11_Nakayama.jpg/250px-Hellions_Vol_1_11_Nakayama.jpg",powers:"Telepatia e armas psíquicas"},
+      {name:"Angel",img:"https://upload.wikimedia.org/wikipedia/pt/1/1b/X-men_angel_archangel.jpg",powers:"Asas e voo"},
+      {name:"Emma Frost",img:"https://upload.wikimedia.org/wikipedia/pt/c/c1/Emma_Frost_%28Modern%29.webp.png",powers:"Telepatia, forma de diamante"},
+      {name:"Kitty Pryde",img:"https://www.watchmojo.com/uploads/thumbs720/Fi-M-Kitty-Pryde-Origins-480p30.jpg",powers:"Atravessar matéria sólida"},
+      {name:"Jubilee",img:"https://upload.wikimedia.org/wikipedia/pt/7/75/X-Men_-_Jubilee_Cover.jpg",powers:"Explosões de energia luminosa"},
+      {name:"Havok",img:"https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Havok_%28Alex_Summers%29.png/250px-Havok_%28Alex_Summers%29.png",powers:"Absorção e liberação de energia"},
+      {name:"Bishop",img:"https://upload.wikimedia.org/wikipedia/pt/1/1b/Bishop_%28Marvel_Comics%29.jpg",powers:"Manipulação de energia e viagem temporal"},
+      {name:"Forge",img:"https://upload.wikimedia.org/wikipedia/en/8/80/Forge_%28Marvel_Comics_character%29.png",powers:"Gênio tecnológico, invenções instantâneas"},
+      {name:"Cable",img:"https://upload.wikimedia.org/wikipedia/en/b/ba/Cable_%28Nathan_Summers%29.png",powers:"Telecinese, armas futuristas"},
+      {name:"Domino",img:"https://upload.wikimedia.org/wikipedia/en/4/46/Domino_%28Neena_Thurman%29.png",powers:"Manipulação de probabilidade (sorte)"},
+      {name:"Juggernaut",img:"https://upload.wikimedia.org/wikipedia/en/4/44/Juggernaut2.PNG",powers:"Imparável quando está em movimento"},
+      {name:"Deadpool",img:"https://upload.wikimedia.org/wikipedia/pt/b/b9/Deadpool.jpg",powers:"Fator de cura e habilidade de combate"},
+      {name:"Banshee",img:"https://upload.wikimedia.org/wikipedia/en/5/58/BansheeBraithwaite.png",powers:"Grito sônico devastador"},
+      {name:"Quicksilver",img:"https://upload.wikimedia.org/wikipedia/en/7/7c/Quicksilver_%28Marvel_universe_character%29_modern.png",powers:"Supervelocidade"},
+      {name:"Scarlet Witch",img:"https://upload.wikimedia.org/wikipedia/en/thumb/7/73/ScarletWitch.jpg/250px-ScarletWitch.jpg",powers:"Manipulação da realidade e magia"},
+      {name:"Wraith",img:"https://comicvine.gamespot.com/a/uploads/scale_small/11/117763/3527136-ohotmu%20x-men%20%231%20-%20page%202.jpg",powers:"Tornar sua pele translucida"},
+      {name:"Dazzler",img:"https://upload.wikimedia.org/wikipedia/en/7/75/DazzlerComic20.jpg",powers:"Transforma som em luz"},
+      {name:"Sunfire",img:"https://upload.wikimedia.org/wikipedia/en/2/2e/Sunfirex.PNG",powers:"Emissão e controle de fogo"},
+      {name:"Warpath",img:"https://upload.wikimedia.org/wikipedia/en/2/27/Warxforce.jpg",powers:"Força e resistência super-humanas"},
+      {name:"Cannonball",img:"https://upload.wikimedia.org/wikipedia/en/0/0e/Samuel_Guthrie_as_Cannonball_%282018_design%29.webp",powers:"Voo propulsivo e invulnerabilidade"},
+      {name:"Boom-Boom",img:"https://upload.wikimedia.org/wikipedia/en/8/8e/Meltdown01.jpg",powers:"Cria esferas explosivas de energia"},
+      {name:"Multiple Man",img:"https://upload.wikimedia.org/wikipedia/en/7/70/MultipleMan01.jpg",powers:"Cria duplicatas de si mesmo"},
+      {name:"Armor",img:"https://upload.wikimedia.org/wikipedia/en/d/d3/ArmorX-Men.png",powers:"Armadura psíquica protetora"},
+      {name:"Pixie",img:"https://upload.wikimedia.org/wikipedia/en/2/2f/Pixie_%28Modern_Design%29.webp",powers:"Asas, pó mágico e teletransporte"},
+      {name:"Blink",img:"https://upload.wikimedia.org/wikipedia/en/0/04/200px-Blink_012.jpg",powers:"Criação de portais de teletransporte"},
+      {name:"Morph",img:"https://upload.wikimedia.org/wikipedia/en/a/ab/Morph_-_X-Men_97.jpg",powers:"Mudança de forma total"},
+      {name:"Northstar",img:"https://upload.wikimedia.org/wikipedia/en/8/8f/Xmen392.PNG",powers:"Voo e velocidade supersônica"},
+      {name:"Aurora",img:"https://upload.wikimedia.org/wikipedia/en/f/f1/Aurorabyrne.png",powers:"Velocidade e luz intensa"},
+      {name:"Longshot",img:"https://upload.wikimedia.org/wikipedia/en/thumb/f/ff/Longshot2.JPG/250px-Longshot2.JPG",powers:"Sorte sobrenatural e agilidade"},
+      {name:"Penance",img:"https://upload.wikimedia.org/wikipedia/en/thumb/3/32/Monet_Yvette_M2.jpg/250px-Monet_Yvette_M2.jpg",powers:"Pele afiada e força"},
+      {name:"Marrow",img:"https://upload.wikimedia.org/wikipedia/en/a/a7/Sarah_Rushman_%282023_Design%29.webp",powers:"Crescimento e uso de ossos como armas"},
+      {name:"Darwin",img:"https://upload.wikimedia.org/wikipedia/en/a/ab/Darwin_XMDG.JPG",powers:"Adaptação reativa"},
+      {name:"Forget Me Not",img:"https://comicvine.gamespot.com/a/uploads/scale_small/11144/111442876/8511168-forg.jpg",powers:"Imemorabilidade "},
+      {name:"Sunspot",img:"https://upload.wikimedia.org/wikipedia/en/thumb/f/f7/XMEN_SunspotPowerup.jpg/250px-XMEN_SunspotPowerup.jpg",powers:"Conversão de energia solar em força"},
+      {name:"Magik",img:"https://upload.wikimedia.org/wikipedia/en/thumb/e/ee/Magik-cover.jpg/250px-Magik-cover.jpg",powers:"Magia e teletransporte dimensional"},
+      {name:"Legion",img:"https://upload.wikimedia.org/wikipedia/en/b/b5/Legion_%28Marvel_Comics_character%29.png",powers:"Múltiplas personalidades com poderes distintos"}
+    ];
+
+    const grid = document.getElementById('grid');
+
+    mutants.forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${m.img}" alt="${m.name}">
+        <h3>${m.name}</h3>
+        <div class="powers">${m.powers}</div>
+      `;
+
+      const input = document.createElement('input');
+      input.placeholder = "Digite seu nome";
+      const button = document.createElement('button');
+      button.textContent = "Salvar";
+      const chosenDiv = document.createElement('div');
+      chosenDiv.className = 'chosen';
+
+      // Load saved list
+      const savedList = JSON.parse(localStorage.getItem('mutant_' + m.name)) || [];
+      if (savedList.length)
+        chosenDiv.innerHTML = 'Escolhido por:<br>' + savedList.map(n => `• ${n}`).join('<br>');
+
+      button.addEventListener('click', () => {
+        const name = input.value.trim();
+        if (!name) return;
+        const list = JSON.parse(localStorage.getItem('mutant_' + m.name)) || [];
+        if (!list.includes(name)) list.push(name);
+        localStorage.setItem('mutant_' + m.name, JSON.stringify(list));
+        chosenDiv.innerHTML = 'Escolhido por:<br>' + list.map(n => `• ${n}`).join('<br>');
+        input.value = '';
+      });
+
+      card.appendChild(input);
+      card.appendChild(button);
+      card.appendChild(chosenDiv);
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
